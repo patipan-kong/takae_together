@@ -13,7 +13,7 @@
     var copy, settings, batch;
     var service = 'loading';
     var entries = [];
-    var selectionError = '';
+    var selectionErrors = new Set();
     var uploadedTotal = 0;
     var previewQueue = Promise.resolve();
 
@@ -27,7 +27,7 @@
     }
 
     function errorMessage(key) {
-      return message(key, { size: settings.maxBytes / 1048576, max: settings.maxBatch });
+      return message(key, { size: settings.maxBytes / 1048576, videoSize: (settings.maxVideoBytes || 0) / 1048576, max: settings.maxBatch });
     }
 
     function render() {
@@ -35,9 +35,11 @@
       var busy = batch && batch.active;
       elements.controls.hidden = !!service;
       show(elements.service, service ? copy[service] : '');
-      show(elements.limits, service ? '' : errorMessage('limits'));
+      show(elements.limits, service ? '' : errorMessage(settings.maxVideoBytes ? 'limits' : 'photo_limits'));
       show(elements.selected, entries.length ? message('selected', { count: entries.length }) : '');
-      elements.select.textContent = copy[entries.length ? 'add' : uploadedTotal ? 'more' : 'select'];
+      elements.select.textContent = copy[settings && settings.maxVideoBytes
+        ? (entries.length || uploadedTotal ? 'add' : 'select')
+        : (entries.length || uploadedTotal ? 'add_photos' : 'select_photos')];
       elements.select.disabled = !!busy || (settings && entries.length >= settings.maxBatch);
       elements.files.hidden = !entries.length;
       elements.submit.hidden = !entries.length;
@@ -58,7 +60,7 @@
       show(elements.status, busy
         ? message('uploading', { uploaded: batch.uploaded, total: batch.total, percent: percent })
         : uploadedTotal ? copy.thank_you + ' ' + message('uploaded', { count: uploadedTotal }) : '');
-      show(elements.error, selectionError ? errorMessage(selectionError)
+      show(elements.error, selectionErrors.size ? Array.from(selectionErrors, errorMessage).join(' ')
         : !busy && entries.some(function (entry) { return entry.error; }) ? copy.failed : '');
     }
 
@@ -106,8 +108,8 @@
       return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
     }
 
-    function add(file, identity) {
-      var entry = { file: file, identity: identity, id: requestId(), error: '', sent: 0 };
+    function add(file, identity, video) {
+      var entry = { file: file, identity: identity, video: video, id: requestId(), error: '', sent: 0 };
       entry.row = document.createElement('li');
       entry.row.className = 'memories-file';
 
@@ -116,8 +118,10 @@
       thumb.setAttribute('aria-hidden', 'true');
       var extension = file.name.split('.').pop().slice(0, 5).toUpperCase();
       thumb.textContent = extension;
-      // Decode one preview at a time to limit memory use on phones.
-      previewQueue = previewQueue.then(function () { return createPreview(entry, thumb); }).catch(function () {});
+      if (!video) {
+        // Decode one photo preview at a time to limit memory use on phones.
+        previewQueue = previewQueue.then(function () { return createPreview(entry, thumb); }).catch(function () {});
+      }
 
       var description = document.createElement('span');
       var name = document.createElement('span');
@@ -125,14 +129,22 @@
       name.textContent = file.name;
       entry.detail = document.createElement('span');
       entry.detail.className = 'memories-error';
-      description.append(name, entry.detail);
+      description.append(name);
+      if (video) {
+        var size = document.createElement('small');
+        var units = file.size < 1048576 ? 1024 : 1048576;
+        size.textContent = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(file.size / units)
+          + (units === 1024 ? ' KiB' : ' MiB');
+        description.append(size);
+      }
+      description.append(entry.detail);
 
       entry.remove = document.createElement('button');
       entry.remove.type = 'button';
       entry.remove.className = 'memories-remove';
       entry.remove.addEventListener('click', function () {
         var next = entries[entries.indexOf(entry) + 1] || entries[entries.indexOf(entry) - 1];
-        selectionError = '';
+        selectionErrors.clear();
         remove(entry);
         render();
         (next ? next.remove : elements.select).focus();
@@ -144,14 +156,17 @@
 
     elements.select.addEventListener('click', function () { elements.input.click(); });
     elements.input.addEventListener('change', function () {
-      selectionError = '';
+      selectionErrors.clear();
       Array.from(elements.input.files).forEach(function (file) {
         var identity = [file.name, file.size, file.lastModified].join('\n');
         if (entries.some(function (entry) { return entry.identity === identity; })) return;
-        if (entries.length >= settings.maxBatch) selectionError = 'selection_limit';
-        else if (file.size > settings.maxBytes) selectionError = 'too_large';
-        else if (!file.size || !/\.(jpe?g|png|heic|heif|webp)$/i.test(file.name)) selectionError = 'invalid';
-        else add(file, identity);
+        var video = /\.(mp4|mov)$/i.test(file.name);
+        if (entries.length >= settings.maxBatch) selectionErrors.add('selection_limit');
+        else if (video && !settings.maxVideoBytes) selectionErrors.add('video_unavailable');
+        else if (video && file.size > settings.maxVideoBytes) selectionErrors.add('video_too_large');
+        else if (!video && file.size > settings.maxBytes) selectionErrors.add('too_large');
+        else if (!file.size || (!video && !/\.(jpe?g|png|heic|heif|webp)$/i.test(file.name))) selectionErrors.add('invalid');
+        else add(file, identity, video);
       });
       elements.input.value = '';
       render();
@@ -161,7 +176,7 @@
       return new Promise(function (resolve) {
         var request = new XMLHttpRequest();
         request.open('POST', endpoint);
-        request.timeout = 180000;
+        request.timeout = entry.video ? 330000 : 180000;
         var form = new FormData();
         form.append('photo', entry.file);
         form.append('id', entry.id);
@@ -177,9 +192,11 @@
           var reply;
           try { reply = JSON.parse(request.responseText); } catch (_) {}
           if (request.status === 200 && reply && reply.ok === true) return resolve('');
-          var known = ['closed', 'too_large', 'invalid', 'network', 'rate_limited', 'storage_full', 'unavailable'];
+          var known = ['closed', 'invalid', 'network', 'rate_limited', 'storage_full', 'unavailable'];
+          if (request.status === 413 || (reply && reply.error === 'too_large')) {
+            return resolve(entry.video ? 'video_too_large' : 'too_large');
+          }
           if (reply && known.indexOf(reply.error) !== -1) return resolve(reply.error);
-          if (request.status === 413) return resolve('too_large');
           if (request.status === 429) return resolve('rate_limited');
           resolve('unavailable');
         };
@@ -191,7 +208,7 @@
     elements.submit.addEventListener('click', async function () {
       if (!entries.length || (batch && batch.active)) return;
       var queue = entries.slice();
-      selectionError = '';
+      selectionErrors.clear();
       batch = {
         active: true, total: queue.length, uploaded: 0, processed: 0,
         bytes: queue.reduce(function (sum, entry) { return sum + entry.file.size; }, 0)
@@ -242,7 +259,7 @@
     var configTimeout = setTimeout(function () { configRequest.abort(); }, 10000);
     fetch(endpoint, { cache: 'no-store', credentials: 'omit', signal: configRequest.signal })
       .then(function (response) {
-        if (!response.ok) throw new Error('Photo sharing unavailable');
+        if (!response.ok) throw new Error('Wedding uploads unavailable');
         return response.json();
       })
       .then(function (config) {
@@ -254,6 +271,7 @@
         else if (config.maxBatch > 0 && config.maxBytes > 0 && [2, 3].indexOf(config.concurrency) !== -1) {
           settings = config;
           elements.input.accept = '.jpg,.jpeg,.png,.heic,.heif,.webp,image/jpeg,image/png,image/heic,image/heif,image/webp';
+          if (config.maxVideoBytes > 0) elements.input.accept += ',.mp4,.mov,video/mp4,video/quicktime';
           service = '';
         } else service = 'unavailable';
       })
