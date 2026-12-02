@@ -31,6 +31,23 @@
       },
       loc: { eyebrow: "Location", address: "Address to be confirmed", parking: "On-site parking available — please follow signage from the entrance.", cta_directions: "View on Google Maps" },
       faq: { eyebrow_label: "Notes", title: "Good to Know" },
+      memories: {
+        nav: "Share Memories", title: "Share Your Memories",
+        desc: "Share the photos you took on our wedding day so we can remember it through your eyes.",
+        loading: "Checking photo sharing…", closed: "Photo sharing is closed.", unavailable: "Photo sharing is temporarily unavailable. Please try again later.",
+        limits: "Choose up to {max} photos, {size} MB each. JPG, PNG, HEIC, HEIF and WebP.",
+        select: "Select Photos", add: "Add More Photos", share: "Share Photos", more: "Share More Photos", retry: "Retry Failed Photos",
+        selected: "Selected photos ({count})", remove: "Remove {name}", remove_button: "Remove", progress: "Photo upload progress",
+        uploading: "{uploaded} of {total} photos uploaded ({percent}%)", failed: "Some photos could not be sent. You can retry the remaining photos.",
+        thank_you: "Thank you for sharing these memories with us ♡", uploaded: "Photos uploaded ({count})",
+        selection_limit: "You can select up to {max} photos at a time.",
+        too_large: "This photo is larger than {size} MB.", invalid: "Choose a valid JPG, PNG, HEIC, HEIF or WebP photo.",
+        network: "The connection was interrupted. Please try again.", rate_limited: "Too many uploads right now. Please wait a few minutes and try again.",
+        storage_full: "Photo storage is full. Please contact the couple.",
+        gallery: "Wedding Gallery", gallery_desc: "Photos from our wedding photographer.",
+        photobooth: "Photobooth Gallery", photobooth_desc: "Photos from the photobooth.",
+        soon: "Coming Soon", open_wedding: "View Wedding Gallery", open_photobooth: "View Photobooth Gallery", photowish: "Leave a Wish on PhotoWish"
+      },
       footer: { message: "Thank you for celebrating with us.\nWe'll see you on December 12.\n\n#TaKaeTogether" }
     },
     th: {
@@ -60,6 +77,23 @@
       },
       loc: { eyebrow: "สถานที่", address: "ที่อยู่จะแจ้งให้ทราบเร็วๆ นี้", parking: "มีที่จอดรถภายในสถานที่ — กรุณาปฏิบัติตามป้ายบอกทางจากทางเข้า", cta_directions: "ดูใน Google Maps" },
       faq: { eyebrow_label: "หมายเหตุ", title: "สิ่งที่ควรรู้" },
+      memories: {
+        nav: "แบ่งปันภาพ", title: "แบ่งปันภาพความประทับใจ",
+        desc: "ร่วมแบ่งปันภาพความประทับใจที่คุณถ่ายในวันพิเศษของเรา เพื่อเก็บทุกช่วงเวลาดี ๆ ไว้เป็นความทรงจำ",
+        loading: "กำลังตรวจสอบการส่งภาพ…", closed: "ปิดรับภาพแล้ว", unavailable: "ไม่สามารถส่งภาพได้ชั่วคราว กรุณาลองอีกครั้งในภายหลัง",
+        limits: "เลือกได้ครั้งละไม่เกิน {max} ภาพ ภาพละไม่เกิน {size} MB รองรับ JPG, PNG, HEIC, HEIF และ WebP",
+        select: "เลือกรูปภาพ", add: "เลือกรูปเพิ่ม", share: "ส่งภาพให้บ่าวสาว", more: "ส่งภาพเพิ่มเติม", retry: "ลองส่งภาพที่ยังไม่สำเร็จอีกครั้ง",
+        selected: "เลือกแล้ว {count} ภาพ", remove: "นำ {name} ออก", remove_button: "นำออก", progress: "ความคืบหน้าการส่งภาพ",
+        uploading: "ส่งสำเร็จ {uploaded} จาก {total} ภาพ ({percent}%)", failed: "ส่งบางภาพไม่สำเร็จ คุณสามารถลองส่งภาพที่เหลืออีกครั้งได้",
+        thank_you: "ขอบคุณที่ร่วมแบ่งปันภาพความประทับใจให้กับเราสองคน ♡", uploaded: "ส่งภาพสำเร็จ {count} ภาพ",
+        selection_limit: "เลือกได้ครั้งละไม่เกิน {max} ภาพ",
+        too_large: "ภาพนี้มีขนาดเกิน {size} MB", invalid: "กรุณาเลือกภาพ JPG, PNG, HEIC, HEIF หรือ WebP ที่เปิดได้",
+        network: "การเชื่อมต่อขัดข้อง กรุณาลองอีกครั้ง", rate_limited: "ขณะนี้มีการส่งภาพจำนวนมาก กรุณารอสักครู่แล้วลองอีกครั้ง",
+        storage_full: "พื้นที่เก็บภาพเต็มแล้ว กรุณาติดต่อบ่าวสาว",
+        gallery: "ภาพจากช่างภาพ", gallery_desc: "ภาพงานแต่งงานจากช่างภาพของเรา",
+        photobooth: "ภาพจากโฟโต้บูธ", photobooth_desc: "ภาพถ่ายจากโฟโต้บูธในงาน",
+        soon: "เร็ว ๆ นี้", open_wedding: "ดูภาพจากช่างภาพ", open_photobooth: "ดูภาพจากโฟโต้บูธ", photowish: "ฝากคำอวยพรผ่าน PhotoWish"
+      },
       footer: { message: "ขอบคุณที่มาร่วมฉลองกับเรา\nพบกัน 12 ธันวาคมนี้ค่ะ" }
     }
   };
@@ -95,6 +129,8 @@
     return path.split('.').reduce(function (o, k) { return (o || {})[k]; }, obj);
   }
 
+  var updateMemories = window.initWeddingMemories && window.initWeddingMemories();
+
   function applyI18n() {
     var t = CONTENT[state.lang];
     document.documentElement.lang = state.lang;
@@ -108,6 +144,7 @@
     renderPlaylist();
     renderRsvpSummary();
     updateCurtainToggleLabel();
+    if (updateMemories) updateMemories(t.memories);
   }
 
   var WEDDING_DATE = new Date('2026-12-12T00:00:00+07:00');

@@ -73,7 +73,10 @@
     <div class="hero-bottom-text">
       <div class="hero-tagline">Slowly. Surely. Together.</div>
       <div class="hero-date" data-i18n="hero.date"></div>
-      <a href="#rsvp" class="hero-cta" data-i18n="hero.cta"></a>
+      <div class="hero-actions">
+        <a href="#rsvp" class="hero-cta" data-i18n="hero.cta"></a>
+        <a href="#wedding-memories" class="hero-cta hero-memories" data-i18n="memories.nav">Share Memories</a>
+      </div>
     </div>
 
     <div class="hero-toggles">
@@ -567,6 +570,42 @@
     <div id="faq-list"></div>
   </section>
 
+  <section id="wedding-memories" class="section" aria-labelledby="memories-title">
+    <div class="section-header">
+      <h2 id="memories-title" class="section-title" data-i18n="memories.title">Share Your Memories</h2>
+      <p class="rsvp-desc" data-i18n="memories.desc"></p>
+    </div>
+    <div class="rsvp-card memories-upload">
+      <p id="memories-limits" class="memories-note"></p>
+      <p id="memories-service" role="status" data-i18n="memories.loading"></p>
+      <div id="memories-controls" hidden>
+        <input id="memories-input" type="file" multiple hidden>
+        <button type="button" id="memories-select" class="memories-select" aria-describedby="memories-limits"></button>
+        <p id="memories-selected" class="memories-note" aria-live="polite"></p>
+        <ul id="memories-files" class="memories-files" hidden></ul>
+        <button type="button" id="memories-submit" class="rsvp-submit" hidden></button>
+        <progress id="memories-progress" max="100" value="0" hidden></progress>
+      </div>
+      <p id="memories-status" class="memories-status" role="status" hidden></p>
+      <p id="memories-error" class="memories-error" role="alert" hidden></p>
+    </div>
+    <div class="memories-galleries">
+      <div class="memories-gallery">
+        <h3 data-i18n="memories.gallery"></h3>
+        <p data-i18n="memories.gallery_desc"></p>
+        <span id="memories-wedding-status" data-i18n="memories.soon"></span>
+        <a id="memories-wedding-link" data-i18n="memories.open_wedding" hidden></a>
+      </div>
+      <div class="memories-gallery">
+        <h3 data-i18n="memories.photobooth"></h3>
+        <p data-i18n="memories.photobooth_desc"></p>
+        <span id="memories-photobooth-status" data-i18n="memories.soon"></span>
+        <a id="memories-photobooth-link" data-i18n="memories.open_photobooth" hidden></a>
+      </div>
+    </div>
+    <a id="memories-photowish-link" data-i18n="memories.photowish" hidden></a>
+  </section>
+
   <!-- ============ FOOTER ============ -->
   <footer>
     <div class="footer-mark">
@@ -580,6 +619,7 @@
 
 </div>
 
+<script src="memories.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

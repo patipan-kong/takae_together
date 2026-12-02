@@ -182,6 +182,58 @@ img { max-width: 100%; display: block; }
 .eyebrow { margin: 0 0 10px; font-size: 11px; letter-spacing: 4px; color: oklch(45% 0.06 118); text-transform: uppercase; }
 .section-title { margin: 0; font-family: 'Cormorant Garamond', serif; font-size: clamp(30px, 7vw, 40px); font-weight: 500; color: oklch(25% 0.025 88); }
 
+/* ---------- wedding memories ---------- */
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; }
+.hero-memories { padding-inline: 18px; letter-spacing: 0.6px; }
+#wedding-memories { max-width: 660px; margin: 0 auto; padding: 58px 24px 70px; }
+#wedding-memories .section-header { margin-bottom: 22px; }
+#wedding-memories .rsvp-desc { margin: 10px auto 0; max-width: 400px; }
+.memories-upload { text-align: center; }
+.memories-select, .memories-upload .rsvp-submit {
+  min-height: 48px; width: 100%; padding: 10px 16px; border-radius: 999px;
+  font: 500 16px/1.4 'Jost', sans-serif; letter-spacing: normal; cursor: pointer;
+}
+.memories-select {
+  background: transparent; border: 1px solid oklch(56% 0.05 130); color: oklch(36% 0.06 118);
+}
+.memories-upload .rsvp-submit { background: oklch(44% 0.065 130); }
+.memories-select:disabled, .memories-remove:disabled { opacity: 0.55; cursor: not-allowed; }
+.memories-select:focus-visible, .memories-remove:focus-visible, .memories-upload .rsvp-submit:focus-visible {
+  outline: 2px solid oklch(44% 0.065 130); outline-offset: 3px;
+}
+.memories-note, #memories-service { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: oklch(40% 0.025 95); }
+#memories-selected { margin: 12px 0 0; }
+.memories-files { list-style: none; margin: 10px 0 0; padding: 0; text-align: start; }
+.memories-file {
+  display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center;
+  gap: 10px; padding: 7px 0; border-bottom: 1px solid oklch(91% 0.02 90);
+}
+.memories-thumb {
+  width: 46px; height: 46px; border-radius: 6px; overflow: hidden;
+  background: oklch(93% 0.028 88); display: grid; place-items: center;
+  color: oklch(41% 0.04 95); font-size: 10px;
+}
+.memories-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.memories-name { display: block; overflow-wrap: anywhere; font-size: 14px; }
+.memories-remove { min-height: 44px; padding: 0 8px; border: 0; background: transparent; color: oklch(37% 0.055 118); text-decoration: underline; cursor: pointer; }
+#memories-progress { width: 100%; margin-top: 14px; accent-color: oklch(44% 0.065 130); }
+.memories-status, .memories-error { margin: 12px 0 0; font-size: 14px; line-height: 1.5; }
+.memories-file .memories-error { display: block; margin: 2px 0 0; font-size: 12px; }
+.memories-error { color: oklch(43% 0.14 30); }
+#wedding-memories [hidden] { display: none; }
+.memories-galleries { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.memories-gallery { padding: 16px; border: 1px solid oklch(88% 0.02 85); border-radius: 12px; text-align: center; }
+.memories-gallery h3 { margin: 0; font: 600 22px/1.15 'Cormorant Garamond', serif; }
+.memories-gallery p { margin: 6px 0; font-size: 13px; }
+.memories-gallery span, .memories-gallery a, #memories-photowish-link { color: oklch(41% 0.055 118); font-size: 13px; }
+.memories-gallery a, #memories-photowish-link { display: inline-grid; min-height: 44px; align-items: center; text-decoration: underline; }
+#memories-photowish-link { margin-top: 10px; }
+@media (max-width: 400px) {
+  .hero-actions .hero-cta { padding-inline: 15px; }
+  #wedding-memories { padding-inline: 18px; }
+  .memories-upload { padding-inline: 15px; }
+}
+
 /* ---------- story ---------- */
 #story { padding: 90px 24px 70px; max-width: 600px; margin: 0 auto; }
 .story-media { margin: 0; overflow: hidden; border-radius: 6px; }

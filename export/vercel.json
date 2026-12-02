@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "mkdir -p vercel-static && cp -R assets index.html styles.css script.js memories.js kanokwan-patipan-wedding.ics vercel-static/",
+  "outputDirectory": "vercel-static"
+}
